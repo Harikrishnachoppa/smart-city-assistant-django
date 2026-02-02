@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tourism - Smart City Assistant{% endblock %}
+
+{% block extra_css %}
+<link href='https://unpkg.com/maplibre-gl@2.4.0/dist/maplibre-gl.css' rel='stylesheet' />
+<style>
+    #tourism-map {
+        height: 500px;
+        width: 100%;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+    .mapboxgl-popup {
+        max-width: 280px;
+    }
+    .mapboxgl-popup-content {
+        padding: 15px;
+        font-size: 0.9rem;
+    }
+    .attraction-card-detail {
+        border-top: 4px solid #28a745;
+        transition: var(--transition);
+        overflow: hidden;
+    }
+    .attraction-card-detail:hover {
+        box-shadow: 0 10px 25px rgba(40, 167, 69, 0.2) !important;
+        transform: translateY(-8px);
+    }
+    .attraction-card-detail img {
+        transition: transform 0.3s ease;
+    }
+    .attraction-card-detail:hover img {
+        transform: scale(1.05);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="text-center mb-2">
+        <i class="fas fa-map-marked-alt"></i> Tourism Information
+    </h1>
+    <p class="text-center text-muted mb-5">
+        Discover popular tourist attractions with interactive maps
+    </p>
+
+    <!-- Search Box -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8">
+            <div class="search-container">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <input type="text" name="location" class="form-control" 
+                               placeholder="Enter city name (e.g., Paris, London, Tokyo)" required>
+                        <span class="input-group-text"><i class="fas fa-map-marked-alt"></i></span>
+                    </div>
+                    <button class="btn-search" type="submit">
+                        <i class="fas fa-search"></i> Find Attractions
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% if error_message %}
+    <div class="alert alert-danger text-center" style="border-left: 4px solid #dc3545;">
+        <i class="fas fa-exclamation-circle"></i> {{ error_message }}
+    </div>
+    {% endif %}
+
+    {% if not tourism_data %}
+    <div class="card shadow mb-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="fas fa-info-circle"></i> Supported Cities</h5>
+        </div>
+        <div class="card-body">
+            <p class="mb-2">Try one of these exact city names (case-insensitive):</p>
+            <div class="d-flex flex-wrap gap-2">
+                {% for city in supported_cities %}
+                <span class="badge bg-secondary text-white py-2 px-3">{{ city|title }}</span>
+                {% endfor %}
+            </div>
+            {% if matched_key %}
+            <p class="mt-3 text-muted">Normalized key attempted: <strong>{{ matched_key }}</strong></p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if tourism_data %}
+    <!-- Map Section -->
+    <div class="card shadow mb-4">
+        <div class="card-header" style="background: var(--gradient-success); color: white;">
+            <h3><i class="fas fa-map"></i> Attractions Map - {{ tourism_data.location }}</h3>
+        </div>
+        <div class="card-body">
+            <div id="tourism-map"></div>
+        </div>
+    </div>
+
+    <!-- Attractions Grid -->
+    <div class="card shadow">
+        <div class="card-header" style="background: var(--gradient-success); color: white;">
+            <h3>
+                <i class="fas fa-landmark"></i> 
+                {{ tourism_data.attractions|length }} Attractions Found
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for attraction in tourism_data.attractions %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card attraction-card-detail h-100">
+                        {% if attraction.photo_url %}
+                                <img src="{{ attraction.photo_url }}" class="card-img-top" alt="{{ attraction.name }}" 
+                                    style="height: 250px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top text-white text-center d-flex align-items-center justify-content-center" 
+                             style="height: 250px; background: var(--gradient-primary);">
+                            <i class="fas fa-landmark fa-4x"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title" style="color: #28a745;">
+                                <i class="fas fa-map-pin"></i> {{ attraction.name }}
+                            </h5>
+                            <hr style="margin: 10px 0;">
+                            <p class="card-text">
+                                <small style="color: #666;">{{ attraction.description }}</small>
+                            </p>
+                            {% if attraction.rating != 'N/A' %}
+                            <p class="mb-2">
+                                <i class="fas fa-star" style="color: #f5a623;"></i>
+                                <strong>Rating:</strong> <strong style="color: #f5a623;">{{ attraction.rating }}/5</strong>
+                            </p>
+                            {% endif %}
+                            {% if attraction.wiki_url %}
+                            <a href="{{ attraction.wiki_url }}" target="_blank" class="btn btn-sm btn-primary-gradient">
+                                <i class="fab fa-wikipedia-w"></i> Learn More
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {# Debug block: show raw tourism_data when in debug mode #}
+    {% if debug_mode %}
+    <div class="card mt-4">
+        <div class="card-header bg-light">Debug: tourism_data</div>
+        <div class="card-body">
+            <pre style="white-space: pre-wrap; word-break: break-word;">{{ tourism_data }}</pre>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if tourism_data %}
+<script src='https://unpkg.com/maplibre-gl@2.4.0/dist/maplibre-gl.js'></script>
+<script>
+    // MapTiler configuration (using MapLibre GL)
+    var map = new maplibregl.Map({
+        container: 'tourism-map',
+        style: 'https://api.maptiler.com/maps/streets/style.json?key=O1BNbkqyzZgwsaZWFjVm',
+        center: [{{ tourism_data.center_lng }}, {{ tourism_data.center_lat }}],
+        zoom: 12
+    });
+
+    // Add controls
+    map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
+    map.addControl(new maplibregl.FullscreenControl(), 'bottom-right');
+
+    // Add markers for attractions
+    {% for attraction in tourism_data.attractions %}
+    var popup{{ forloop.counter }} = new maplibregl.Popup({ 
+        offset: 25,
+        closeButton: true,
+        closeOnClick: true
+    }).setHTML(
+        '<div style="font-size: 0.9rem;">' +
+        '<strong style="color: #28a745;">{{ attraction.name }}</strong><br>' +
+        '<small>{{ attraction.description|truncatewords:10 }}</small><br>' +
+        '<p style="margin: 5px 0;">⭐ Rating: {{ attraction.rating }}/5</p>' +
+        '</div>'
+    );
+
+    var el{{ forloop.counter }} = document.createElement('div');
+    el{{ forloop.counter }}.className = 'marker';
+    el{{ forloop.counter }}.style.backgroundImage = 'url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjMjhhNzQ1IiBkPSJNMTIgMGM2LjYyNyAwIDEyIDUuMzczIDEyIDEycy01LjM3MyAxMi0xMiAxMi0xMi01LjM3My0xMi0xMiA1LjM3My0xMiAxMi0xMnptMCAxOGMzLjMxNCAwIDYtMi42ODYgNi02cy0yLjY4Ni02LTYtNi02IDIuNjg2LTYgNiAyLjY4NiA2IDYgNnoiLz48L3N2Zz4=")';
+    el{{ forloop.counter }}.style.width = '32px';
+    el{{ forloop.counter }}.style.height = '32px';
+    el{{ forloop.counter }}.style.backgroundSize = 'contain';
+    el{{ forloop.counter }}.style.cursor = 'pointer';
+
+    new maplibregl.Marker(el{{ forloop.counter }})
+        .setLngLat([{{ attraction.longitude }}, {{ attraction.latitude }}])
+        .setPopup(popup{{ forloop.counter }})
+        .addTo(map);
+    {% endfor %}
+</script>
+{% endif %}
+{% endblock %}

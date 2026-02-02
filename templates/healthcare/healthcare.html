@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Healthcare - Smart City Assistant{% endblock %}
+
+{% block extra_css %}
+<link href='https://unpkg.com/maplibre-gl@2.4.0/dist/maplibre-gl.css' rel='stylesheet' />
+<style>
+    #map {
+        height: 500px;
+        width: 100%;
+        border-radius: 8px;
+    }
+    .mapboxgl-popup {
+        max-width: 250px;
+    }
+    .mapboxgl-popup-content {
+        padding: 15px;
+        font-size: 0.9rem;
+    }
+    .hospital-card-detail {
+        border-left: 4px solid #dc3545;
+        transition: var(--transition);
+    }
+    .hospital-card-detail:hover {
+        box-shadow: 0 8px 20px rgba(220, 53, 69, 0.15) !important;
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="text-center mb-4">
+        <i class="fas fa-hospital"></i> Healthcare Services
+    </h1>
+
+    <!-- Search Box -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8">
+            <div class="search-container">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                    <input type="text" name="location" class="form-control" 
+                                        placeholder="Enter city name (e.g., London, New York)" required value="{{ hospitals_data.location|default:'' }}">
+                                <span class="input-group-text"><i class="fas fa-map-marker-alt"></i></span>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <select name="service_type" class="form-select">
+                                <option value="hospital" {% if selected_type == 'hospital' %}selected{% endif %}>Hospital</option>
+                                <option value="pharmacy" {% if selected_type == 'pharmacy' %}selected{% endif %}>Pharmacy</option>
+                                <option value="doctor" {% if selected_type == 'doctor' %}selected{% endif %}>Doctor</option>
+                                <option value="clinic" {% if selected_type == 'clinic' %}selected{% endif %}>Clinic</option>
+                                <option value="all" {% if selected_type == 'all' %}selected{% endif %}>All</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" step="0.1" min="0" max="5" name="min_rating" class="form-control" placeholder="Min Rating" value="{{ min_rating }}">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-center">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="open_now" id="open_now" {% if open_now_only %}checked{% endif %}>
+                                <label class="form-check-label" for="open_now">Open Now</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-center">
+                        <button class="btn-search" type="submit">
+                            <i class="fas fa-search"></i> Find Services
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% if error_message %}
+    <div class="alert alert-danger text-center" style="border-left: 4px solid #dc3545;">
+        <i class="fas fa-exclamation-circle"></i> {{ error_message }}
+    </div>
+    {% endif %}
+
+    {% if hospitals_data %}
+    <!-- Map View -->
+    <div class="card shadow mb-4">
+        <div class="card-header" style="background: var(--gradient-primary); color: white;">
+            <h3><i class="fas fa-map"></i> Services Map - {{ hospitals_data.location }} {% if selected_type %}(<small>{{ selected_type|title }}</small>){% endif %}</h3>
+        </div>
+        <div class="card-body">
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <!-- Hospitals List -->
+    <div class="card shadow">
+        <div class="card-header" style="background: var(--gradient-primary); color: white;">
+            <h3><i class="fas fa-list"></i> {{ hospitals_data.hospitals|length }} Services Found</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for hospital in hospitals_data.hospitals %}
+                <div class="col-md-6 mb-4">
+                    <div class="card hospital-card-detail h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-hospital-alt" style="color: #dc3545;"></i> {{ hospital.name }} <small class="text-muted">{{ hospital.type|default:selected_type|title }}</small>
+                            </h5>
+                            <hr style="margin: 10px 0;">
+                            <p class="mb-2">
+                                <i class="fas fa-map-marker-alt" style="color: #667eea;"></i>
+                                <strong>Address:</strong><br>
+                                <small>{{ hospital.address }}</small>
+                            </p>
+                            <p class="mb-2">
+                                <i class="fas fa-star" style="color: #f5a623;"></i>
+                                <strong>Rating:</strong> <strong style="color: #f5a623;">{{ hospital.rating }}/5</strong>
+                            </p>
+                            {% if hospital.phone != 'N/A' %}
+                            <p class="mb-2">
+                                <i class="fas fa-phone" style="color: #38ef7d;"></i>
+                                <strong>Phone:</strong> {{ hospital.phone }}
+                            </p>
+                            {% endif %}
+                            {% if hospital.open_now is not None %}
+                            <p class="mb-2">
+                                <i class="fas fa-clock" style="color: #764ba2;"></i>
+                                <strong>Status:</strong>
+                                {% if hospital.open_now %}
+                                <span class="badge" style="background: var(--gradient-success); color: white;">Open 24/7</span>
+                                {% else %}
+                                <span class="badge bg-danger">Closed</span>
+                                {% endif %}
+                            </p>
+                            {% endif %}
+                            <a href="https://www.google.com/maps/search/?api=1&query={{ hospital.latitude }},{{ hospital.longitude }}" 
+                               target="_blank" class="btn btn-sm btn-primary-gradient" style="margin-top: 10px;">
+                                <i class="fas fa-directions"></i> Get Directions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if hospitals_data %}
+<script src='https://unpkg.com/maplibre-gl@2.4.0/dist/maplibre-gl.js'></script>
+<script>
+    // Using MapTiler as Mapbox-compatible service
+    var map = new maplibregl.Map({
+        container: 'map',
+        style: 'https://api.maptiler.com/maps/streets/style.json?key=O1BNbkqyzZgwsaZWFjVm',
+        center: [{{ hospitals_data.center_lng }}, {{ hospitals_data.center_lat }}],
+        zoom: 12
+    });
+
+    // Add navigation controls
+    map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
+    map.addControl(new maplibregl.FullscreenControl(), 'bottom-right');
+
+    // Add markers for each hospital
+    {% for hospital in hospitals_data.hospitals %}
+    var popup{{ forloop.counter }} = new maplibregl.Popup({ 
+        offset: 25,
+        closeButton: true,
+        closeOnClick: true
+    }).setHTML(
+        '<div style="font-size: 0.9rem;">' +
+        '<strong style="color: #dc3545;">{{ hospital.name }}</strong><br>' +
+        '<small>{{ hospital.address }}</small><br>' +
+        '<p style="margin: 5px 0;">⭐ Rating: {{ hospital.rating }}/5</p>' +
+        '</div>'
+    );
+
+    var el{{ forloop.counter }} = document.createElement('div');
+    el{{ forloop.counter }}.className = 'marker';
+    el{{ forloop.counter }}.style.backgroundImage = 'url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZGMzNTQ1IiBkPSJNMTIgMGM2LjYyNyAwIDEyIDUuMzczIDEyIDEycy01LjM3MyAxMi0xMiAxMi0xMi01LjM3My0xMi0xMiA1LjM3My0xMiAxMi0xMnptMCAxOGMzLjMxNCAwIDYtMi42ODYgNi02cy0yLjY4Ni02LTYtNi02IDIuNjg2LTYgNiAyLjY4NiA2IDYgNnoiLz48L3N2Zz4=")';
+    el{{ forloop.counter }}.style.width = '32px';
+    el{{ forloop.counter }}.style.height = '32px';
+    el{{ forloop.counter }}.style.backgroundSize = 'contain';
+    el{{ forloop.counter }}.style.cursor = 'pointer';
+
+    new maplibregl.Marker(el{{ forloop.counter }})
+        .setLngLat([{{ hospital.longitude }}, {{ hospital.latitude }}])
+        .setPopup(popup{{ forloop.counter }})
+        .addTo(map);
+    {% endfor %}
+</script>
+{% endif %}
+{% endblock %}

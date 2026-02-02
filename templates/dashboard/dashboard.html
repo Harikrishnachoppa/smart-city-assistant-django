@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Smart City Assistant{% endblock %}
+
+{% block extra_css %}
+<link href='https://unpkg.com/maplibre-gl@2.4.0/dist/maplibre-gl.css' rel='stylesheet' />
+<style>
+    #dashboard-map {
+        height: 400px;
+        width: 100%;
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="text-center mb-1" style="font-size: 2.5rem; font-weight: 700;">
+        <i class="fas fa-chart-line"></i> Smart City Dashboard
+    </h1>
+    <p class="text-center text-muted mb-5">Complete information for your city in one place</p>
+
+    <!-- Search Box -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="input-group input-group-lg">
+                            <i class="fas fa-map-marker-alt input-group-text" style="background: white; border: none; color: #667eea; font-size: 1.5rem;"></i>
+                            <input type="text" name="location" class="form-control" 
+                                   placeholder="Enter city name (e.g., Paris, London, Tokyo, Mumbai, Delhi, Hyderabad)" 
+                                   required style="border: none;">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if error_message %}
+    <div class="alert alert-danger text-center">
+        <i class="fas fa-exclamation-circle"></i> {{ error_message }}
+    </div>
+    {% endif %}
+
+    {% if weather_data or hospitals_data or tourism_data %}
+    <!-- Location Header -->
+    <div class="text-center mb-4">
+        <h2>
+            <i class="fas fa-map-marker-alt text-danger"></i> 
+            {% if weather_data %}{{ weather_data.location }}, {{ weather_data.country }}{% elif hospitals_data %}{{ hospitals_data.location }}{% elif tourism_data %}{{ tourism_data.location }}{% endif %}
+        </h2>
+    </div>
+
+    <!-- Map Section (Combined) -->
+    {% if weather_data or hospitals_data or tourism_data %}
+    <div class="card shadow mb-4">
+        <div class="card-header" style="background: var(--gradient-primary); color: white;">
+            <h3><i class="fas fa-map"></i> Location Map</h3>
+        </div>
+        <div class="card-body">
+            <div id="dashboard-map"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Weather Section -->
+    {% if weather_data %}
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h3><i class="fas fa-cloud-sun"></i> Weather Information</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 text-center">
+                    <img src="https://openweathermap.org/img/wn/{{ weather_data.icon }}@4x.png" alt="Weather Icon">
+                    <h2 class="display-4">{{ weather_data.temperature }}°C</h2>
+                    <p class="lead">{{ weather_data.description }}</p>
+                    <p>Feels like: {{ weather_data.feels_like }}°C</p>
+                </div>
+                <div class="col-md-8">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <i class="fas fa-tint text-info"></i>
+                                <strong>Humidity:</strong> {{ weather_data.humidity }}%
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <i class="fas fa-wind text-primary"></i>
+                                <strong>Wind Speed:</strong> {{ weather_data.wind_speed }} m/s
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <i class="fas fa-compress-arrows-alt text-secondary"></i>
+                                <strong>Pressure:</strong> {{ weather_data.pressure }} hPa
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-box">
+                                <i class="fas fa-sun text-warning"></i>
+                                <strong>Sunrise:</strong> {{ weather_data.sunrise }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if weather_data.recommendations %}
+                    <div class="mt-3">
+                        <h5>Recommendations:</h5>
+                        <ul class="list-unstyled">
+                            {% for rec in weather_data.recommendations %}
+                            <li><i class="fas fa-lightbulb text-warning"></i> {{ rec }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 7-Day Forecast -->
+            <h4 class="mt-4 mb-3">7-Day Forecast</h4>
+            <div class="row g-2">
+                {% for day in weather_data.forecast %}
+                <div class="col-md-3 col-sm-6">
+                    <div class="forecast-card text-center">
+                        <p class="mb-1"><strong>{{ day.date }}</strong></p>
+                        <img src="https://openweathermap.org/img/wn/{{ day.icon }}@2x.png" alt="Weather Icon">
+                        <p class="mb-1">{{ day.temp_max }}°C / {{ day.temp_min }}°C</p>
+                        <small>{{ day.description }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Healthcare Section -->
+    {% if hospitals_data %}
+    <div class="card shadow mb-4">
+        <div class="card-header bg-danger text-white">
+            <h3><i class="fas fa-hospital"></i> Nearby Hospitals</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for hospital in hospitals_data.hospitals %}
+                <div class="col-md-6 mb-3">
+                    <div class="hospital-card">
+                        <h5>{{ hospital.name }}</h5>
+                        <p><i class="fas fa-map-marker-alt"></i> {{ hospital.address }}</p>
+                        <p>
+                            <i class="fas fa-star text-warning"></i> 
+                            Rating: {{ hospital.rating }}
+                        </p>
+                        {% if hospital.phone != 'N/A' %}
+                        <p><i class="fas fa-phone"></i> {{ hospital.phone }}</p>
+                        {% endif %}
+                        {% if hospital.open_now is not None %}
+                        <p>
+                            {% if hospital.open_now %}
+                            <span class="badge bg-success">Open Now</span>
+                            {% else %}
+                            <span class="badge bg-danger">Closed</span>
+                            {% endif %}
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Tourism Section -->
+    {% if tourism_data %}
+    <div class="card shadow mb-4">
+        <div class="card-header bg-success text-white">
+            <h3><i class="fas fa-map-marked-alt"></i> Tourist Attractions</h3>
+            <p class="mb-0"><small>Data source: {{ tourism_data.source }}</small></p>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for attraction in tourism_data.attractions %}
+                <div class="col-md-4 mb-4">
+                    <div class="card attraction-card h-100">
+                        {% if attraction.photo_url %}
+                        <img src="{{ attraction.photo_url }}" class="card-img-top" alt="{{ attraction.name }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-gradient text-white text-center d-flex align-items-center justify-content-center" style="height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="fas fa-landmark fa-3x"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ attraction.name }}</h5>
+                            <p class="card-text">
+                                <small>{{ attraction.description }}</small>
+                            </p>
+                            {% if attraction.rating != 'N/A' %}
+                            <p>
+                                <i class="fas fa-star text-warning"></i> {{ attraction.rating }}
+                            </p>
+                            {% endif %}
+                            {% if attraction.open_now is not None %}
+                            <p>
+                                {% if attraction.open_now %}
+                                <span class="badge bg-success">Open Now</span>
+                                {% else %}
+                                <span class="badge bg-danger">Closed</span>
+                                {% endif %}
+                            </p>
+                            {% endif %}
+                            {% if attraction.wiki_url %}
+                            <a href="{{ attraction.wiki_url }}" target="_blank" class="btn btn-sm btn-success">
+                                <i class="fab fa-wikipedia-w"></i> Learn More
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if weather_data or hospitals_data or tourism_data %}
+<script src='https://unpkg.com/maplibre-gl@2.4.0/dist/maplibre-gl.js'></script>
+<script>
+    // Determine map center and markers
+    var mapCenter = [0, 0];
+    var markers = [];
+
+    {% if hospitals_data %}
+        mapCenter = [{{ hospitals_data.center_lng }}, {{ hospitals_data.center_lat }}];
+        {% for hospital in hospitals_data.hospitals %}
+        markers.push({
+            lng: {{ hospital.longitude }},
+            lat: {{ hospital.latitude }},
+            name: '{{ hospital.name }}',
+            icon: 'hospital',
+            type: 'hospital'
+        });
+        {% endfor %}
+    {% endif %}
+
+    {% if tourism_data %}
+        mapCenter = [{{ tourism_data.center_lng }}, {{ tourism_data.center_lat }}];
+        {% for attraction in tourism_data.attractions %}
+        markers.push({
+            lng: {{ attraction.longitude }},
+            lat: {{ attraction.latitude }},
+            name: '{{ attraction.name }}',
+            icon: 'landmark',
+            type: 'attraction'
+        });
+        {% endfor %}
+    {% endif %}
+
+    // Initialize map
+    var map = new maplibregl.Map({
+        container: 'dashboard-map',
+        style: 'https://api.maptiler.com/maps/streets/style.json?key=O1BNbkqyzZgwsaZWFjVm',
+        center: mapCenter,
+        zoom: 11
+    });
+
+    // Add controls
+    map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
+    map.addControl(new maplibregl.FullscreenControl(), 'bottom-right');
+
+    // Add markers
+    markers.forEach(function(marker, index) {
+        var popupText = marker.type === 'hospital' 
+            ? '<strong style="color: #dc3545;">' + marker.name + '</strong>'
+            : '<strong style="color: #28a745;">' + marker.name + '</strong>';
+
+        var popup = new maplibregl.Popup({ 
+            offset: 25,
+            closeButton: true
+        }).setHTML(popupText);
+
+        var iconColor = marker.type === 'hospital' ? 'dc3545' : '28a745';
+        var el = document.createElement('div');
+        el.style.backgroundImage = 'url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjJyArIGljb25Db2xvciArICciIGQ9Ik0xMiAwYzYuNjI3IDAgMTIgNS4zNzMgMTIgMTJzLTUuMzczIDEyLTEyIDEyLTEyLTUuMzczLTEyLTEyIDUuMzczLTEyIDEyLTEyem0wIDE4YzMuMzE0IDAgNi0yLjY4NiA2LTZzLTIuNjg2LTYtNi02LTYgMi42ODYtNiA2IDIuNjg2IDYgNiA2eiIvPjwvc3ZnPg==")';
+        el.style.width = '32px';
+        el.style.height = '32px';
+        el.style.backgroundSize = 'contain';
+        el.style.cursor = 'pointer';
+
+        new maplibregl.Marker(el)
+            .setLngLat([marker.lng, marker.lat])
+            .setPopup(popup)
+            .addTo(map);
+    });
+</script>
+{% endif %}
+{% endblock %}

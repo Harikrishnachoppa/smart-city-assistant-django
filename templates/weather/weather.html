@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Weather - Smart City Assistant{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="text-center mb-4">
+        <i class="fas fa-cloud-sun"></i> Weather Information
+    </h1>
+
+    <!-- Search Box -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="input-group input-group-lg">
+                            <input type="text" name="location" class="form-control" 
+                                   placeholder="Enter city name" required>
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-search"></i> Get Weather
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if error_message %}
+    <div class="alert alert-danger text-center">
+        <i class="fas fa-exclamation-circle"></i> {{ error_message }}
+    </div>
+    {% endif %}
+
+    {% if weather_data %}
+    <!-- Current Weather -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h3>
+                <i class="fas fa-map-marker-alt"></i> 
+                {{ weather_data.location }}, {{ weather_data.country }}
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 text-center">
+                    <img src="https://openweathermap.org/img/wn/{{ weather_data.icon }}@4x.png" 
+                        alt="Weather Icon" class="img-fluid">
+                    <h2 class="display-3 fw-bold">{{ weather_data.temperature }}°C</h2>
+                    <p class="lead">{{ weather_data.description }}</p>
+                    <p class="text-muted">Feels like: {{ weather_data.feels_like }}°C</p>
+                </div>
+                <div class="col-md-8">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="weather-info-box">
+                                <i class="fas fa-tint fa-2x text-info mb-2"></i>
+                                <h5>Humidity</h5>
+                                <p class="display-6">{{ weather_data.humidity }}%</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="weather-info-box">
+                                <i class="fas fa-wind fa-2x text-primary mb-2"></i>
+                                <h5>Wind Speed</h5>
+                                <p class="display-6">{{ weather_data.wind_speed }} m/s</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="weather-info-box">
+                                <i class="fas fa-compress-arrows-alt fa-2x text-secondary mb-2"></i>
+                                <h5>Pressure</h5>
+                                <p class="display-6">{{ weather_data.pressure }} hPa</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="weather-info-box">
+                                <i class="fas fa-sun fa-2x text-warning mb-2"></i>
+                                <h5>Sunrise / Sunset</h5>
+                                <p class="display-6">{{ weather_data.sunrise }} / {{ weather_data.sunset }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if weather_data.recommendations %}
+            <div class="mt-4 p-3 bg-light rounded">
+                <h5><i class="fas fa-lightbulb text-warning"></i> Recommendations:</h5>
+                <ul class="mb-0">
+                    {% for rec in weather_data.recommendations %}
+                    <li>{{ rec }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 7-Day Forecast -->
+    <div class="card shadow">
+        <div class="card-header bg-info text-white">
+            <h3><i class="fas fa-calendar-week"></i> 7-Day Forecast</h3>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                {% for day in weather_data.forecast %}
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="forecast-card-detail text-center shadow-sm">
+                        <h5 class="mb-2">{{ day.date }}</h5>
+                            <img src="https://openweathermap.org/img/wn/{{ day.icon }}@2x.png" 
+                                alt="Weather Icon" class="img-fluid">
+                        <h4 class="mt-2">{{ day.temp_max }}°C / {{ day.temp_min }}°C</h4>
+                        <p class="mb-1">{{ day.description }}</p>
+                        <small class="text-muted">
+                            <i class="fas fa-tint"></i> {{ day.humidity }}%
+                        </small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

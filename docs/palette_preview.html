@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Palette Preview — Smart City Assistant</title>
+  <style>
+    :root{
+      --color-primary: #0F766E;
+      --color-primary-700: #0e6a60;
+      --color-secondary: #3742A4;
+      --color-accent: #D97706;
+      --color-bg: #F6F8FA;
+      --color-surface: #FFFFFF;
+      --color-text: #0F172A;
+      --color-muted: #6B7280;
+      --color-border: #E6E9EE;
+    }
+    body{font-family:Inter,Arial,Helvetica,sans-serif;margin:0;background:var(--color-bg);color:var(--color-text);}
+    .wrap{max-width:900px;margin:36px auto;padding:20px}
+    .swatches{display:flex;gap:12px;flex-wrap:wrap}
+    .sw{width:160px;border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(16,24,40,0.04)}
+    .sw .block{height:84px}
+    .sw .label{padding:10px;background:var(--color-surface);border-top:1px solid var(--color-border);font-size:13px}
+    .usage{margin-top:26px}
+    .card{background:var(--color-surface);padding:16px;border:1px solid var(--color-border);border-radius:10px;margin:12px 0}
+    .hero{padding:24px;border-radius:10px;background:linear-gradient(180deg, rgba(15,118,110,0.06), rgba(217,119,6,0.02));}
+    .btn{display:inline-block;padding:8px 12px;border-radius:8px;font-weight:600;text-decoration:none}
+    .btn-primary{background:var(--color-primary);color:white}
+    .btn-secondary{background:var(--color-secondary);color:white}
+    .btn-accent{background:var(--color-accent);color:#0F172A}
+    pre{background:#0f172a10;padding:10px;border-radius:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Smart City — Palette Preview</h1>
+    <p>Primary palette and usage examples for Smart City Assistant.</p>
+
+    <div class="swatches">
+      <div class="sw"><div class="block" style="background:var(--color-primary)"></div><div class="label">Primary<br>#0F766E</div></div>
+      <div class="sw"><div class="block" style="background:var(--color-primary-700)"></div><div class="label">Primary Hover<br>#0e6a60</div></div>
+      <div class="sw"><div class="block" style="background:var(--color-secondary)"></div><div class="label">Secondary<br>#3742A4</div></div>
+      <div class="sw"><div class="block" style="background:var(--color-accent)"></div><div class="label">Accent<br>#D97706</div></div>
+      <div class="sw"><div class="block" style="background:var(--color-bg)"></div><div class="label">Background<br>#F6F8FA</div></div>
+      <div class="sw"><div class="block" style="background:var(--color-surface)"></div><div class="label">Surface<br>#FFFFFF</div></div>
+      <div class="sw"><div class="block" style="background:var(--color-text)"></div><div class="label">Text (dark)<br>#0F172A</div></div>
+      <div class="sw"><div class="block" style="background:var(--color-muted)"></div><div class="label">Muted text<br>#6B7280</div></div>
+    </div>
+
+    <div class="usage">
+      <h2>Examples</h2>
+
+      <div class="card hero">
+        <h2 style="margin:0;color:var(--color-secondary)">Smart City Assistant</h2>
+        <p style="color:var(--color-muted);margin-top:8px">Discover weather, tourism, and essential city services in one place.</p>
+        <div style="margin-top:12px"><a class="btn btn-primary" href="#">Explore</a> <a class="btn btn-accent" href="#">Get Started</a></div>
+      </div>
+
+      <div class="card">
+        <h3 style="color:var(--color-secondary);margin:0 0 6px">Services</h3>
+        <p class="text-muted" style="color:var(--color-muted);margin:0 0 12px">Cards use surface white with subtle border and shadow.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:200px;background:var(--color-surface);border:1px solid var(--color-border);padding:12px;border-radius:8px">
+            <div style="height:48px;width:48px;border-radius:8px;background:linear-gradient(135deg, rgba(15,118,110,0.08), rgba(217,119,6,0.06));margin-bottom:8px"></div>
+            <div style="font-weight:700;color:var(--color-secondary)">Weather Information</div>
+            <div style="color:var(--color-muted);font-size:13px">Real-time weather updates and forecasts.</div>
+            <div style="margin-top:8px"><a class="btn btn-primary" href="#">Check</a></div>
+          </div>
+          <div style="flex:1;min-width:200px;background:var(--color-surface);border:1px solid var(--color-border);padding:12px;border-radius:8px">
+            <div style="height:48px;width:48px;border-radius:8px;background:linear-gradient(135deg, rgba(15,118,110,0.08), rgba(217,119,6,0.06));margin-bottom:8px"></div>
+            <div style="font-weight:700;color:var(--color-secondary)">Healthcare Services</div>
+            <div style="color:var(--color-muted);font-size:13px">Find nearby hospitals with ratings.</div>
+            <div style="margin-top:8px"><a class="btn btn-secondary" href="#">Find</a></div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Quick color reference</h3>
+      <pre>
+--color-primary: #0F766E  (Primary Teal)
+--color-secondary: #3742A4 (Headlines, data)
+--color-accent: #D97706  (Highlights)
+--color-bg: #F6F8FA
+--color-surface: #FFFFFF
+--color-text: #0F172A
+--color-muted: #6B7280
+      </pre>
+    </div>
+  </div>
+</body>
+</html>

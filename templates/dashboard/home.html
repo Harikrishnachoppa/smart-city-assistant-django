@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Smart City Assistant{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-3 fw-bold mb-4 text-blue">
+            <i class="fas fa-city"></i> <strong>Smart City Assistant</strong>
+        </h1>
+        <p class="lead mb-5 text-blue">
+            <strong>Discover Weather, Tourism, and Essential City Services in One Place</strong>
+        </p>
+        
+        <div class="search-box-home mx-auto">
+            <form method="POST" action="{% url 'dashboard:dashboard' %}">
+                {% csrf_token %}
+                <div class="input-group input-group-lg">
+                    <input type="text" name="location" class="form-control" 
+                           placeholder="Enter city name (e.g., London, Tokyo, Mumbai, Paris)" 
+                           required>
+                    <button class="btn btn-warning" type="submit">
+                        <i class="fas fa-search"></i> Explore
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container my-5">
+    <!-- Services Section -->
+    <section class="mb-5">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Our Services</h2>
+            <div style="width: 60px; height: 4px; background: linear-gradient(90deg, #667eea, #764ba2); margin: 0 auto;"></div>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Weather Service -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card service-card shadow-sm">
+                    <div class="card-body text-center p-5">
+                        <div class="service-icon text-primary mb-4" style="color: #667eea;">
+                            <i class="fas fa-cloud-sun"></i>
+                        </div>
+                        <h3 class="card-title mb-3">Weather Information</h3>
+                        <p class="card-text text-muted mb-4">
+                            Real-time weather updates, detailed forecasts, and personalized recommendations for any location.
+                        </p>
+                        <ul class="list-unstyled text-start mb-4 small">
+                            <li class="mb-2"><i class="fas fa-check text-success"></i> Current Temperature & Conditions</li>
+                            <li class="mb-2"><i class="fas fa-check text-success"></i> 7-Day Forecast</li>
+                            <li class="mb-2"><i class="fas fa-check text-success"></i> Weather Alerts & Recommendations</li>
+                            <li class="mb-2"><i class="fas fa-check text-success"></i> Sunrise/Sunset Times</li>
+                        </ul>
+                        <a href="{% url 'weather:weather' %}" class="btn btn-primary">
+                            <i class="fas fa-arrow-right"></i> Check Weather
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Healthcare Service -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card service-card shadow-sm">
+                    <div class="card-body text-center p-5">
+                        <div class="service-icon text-danger mb-4" style="color: #fa709a;">
+                            <i class="fas fa-hospital"></i>
+                        </div>
+                        <h3 class="card-title mb-3">Healthcare Services</h3>
+                        <p class="card-text text-muted mb-4">
+                            Find nearby hospitals with ratings, contact information, and real-time availability status.
+                        </p>
+                        <ul class="list-unstyled text-start mb-4 small">
+                            <li class="mb-2"><i class="fas fa-check text-success"></i> Nearby Hospitals & Clinics</li>
+                            <li class="mb-2"><i class="fas fa-check text-success"></i> Ratings & Reviews</li>
+                            <li class="mb-2"><i class="fas fa-check text-success"></i> Contact & Hours</li>
+                            <li class="mb-2"><i class="fas fa-check text-success"></i> Interactive Map View</li>
+                        </ul>
+                        <a href="{% url 'healthcare:healthcare' %}" class="btn btn-danger">
+                            <i class="fas fa-arrow-right"></i> Find Hospitals
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tourism Service -->
+            <div class="col-lg-4 col-md-6">
+                <div class="card service-card shadow-sm">
+                    <div class="card-body text-center p-5">
+                        <div class="service-icon text-success mb-4" style="color: #f093fb;">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </div>
+                        <h3 class="card-title mb-3">Tourism Information</h3>
+                        <p class="card-text text-muted mb-4">
+                            Discover popular tourist attractions with photos, descriptions, and visitor ratings.
+                        </p>
+                        <ul class="list-unstyled text-start mb-4 small">
+                            <li class="mb-2"><i class="fas fa-check text-success"></i> Tourist Attractions</li>
+                            <li class="mb-2"><i class="fas fa-check text-success"></i> Photos & Descriptions</li>
+                            <li class="mb-2"><i class="fas fa-check text-success"></i> Ratings & Distances</li>
+                            <li class="mb-2"><i class="fas fa-check text-success"></i> Wikipedia Links</li>
+                        </ul>
+                        <a href="{% url 'tourism:tourism' %}" class="btn btn-success">
+                            <i class="fas fa-arrow-right"></i> Explore Attractions
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="my-5 py-5">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Why Choose Smart City Assistant?</h2>
+            <div style="width: 60px; height: 4px; background: linear-gradient(90deg, #667eea, #764ba2); margin: 0 auto;"></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="text-center">
+                    <div class="mb-3" style="font-size: 3rem; color: #667eea;">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Real-Time Data</h5>
+                    <p class="text-muted small">Get instant updates from reliable sources</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="text-center">
+                    <div class="mb-3" style="font-size: 3rem; color: #f5576c;">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Secure & Private</h5>
+                    <p class="text-muted small">Your data is always protected and private</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="text-center">
+                    <div class="mb-3" style="font-size: 3rem; color: #00f2fe;">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Mobile Friendly</h5>
+                    <p class="text-muted small">Works seamlessly on any device</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="text-center">
+                    <div class="mb-3" style="font-size: 3rem; color: #ffc107;">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">Easy to Use</h5>
+                    <p class="text-muted small">Simple interface for everyone</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Stats -->
+    <section class="my-5 py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 20px; color: white;">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h3 class="display-6 fw-bold mb-2">50+</h3>
+                    <p class="mb-0">Cities Covered</p>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h3 class="display-6 fw-bold mb-2">10K+</h3>
+                    <p class="mb-0">Active Users</p>
+                </div>
+                <div class="col-md-4">
+                    <h3 class="display-6 fw-bold mb-2">99%</h3>
+                    <p class="mb-0">Uptime</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- UN SDG Section -->
+    <section class="my-5 text-center">
+        <h2 class="display-5 fw-bold mb-4">Supporting Sustainable Development</h2>
+        <div style="width: 60px; height: 4px; background: linear-gradient(90deg, #667eea, #764ba2); margin: 0 auto; margin-bottom: 40px;"></div>
+        
+        <div class="row align-items-center">
+            <div class="col-md-6 mb-4 mb-md-0">
+                <p class="lead text-muted mb-4">
+                    <strong>UN Sustainable Development Goal 11:</strong> Make cities and human settlements inclusive, safe, resilient and sustainable
+                </p>
+                <p class="text-muted">
+                    Smart City Assistant aligns with global efforts to create smarter, more sustainable cities by providing easy access to essential services and information.
+                </p>
+            </div>
+            <div class="col-md-6">
+                <div style="font-size: 150px; color: #667eea; opacity: 0.3;">
+                    <i class="fas fa-city"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="my-5 py-5 text-center">
+        <h2 class="display-5 fw-bold mb-3">Ready to Explore Your City?</h2>
+        <p class="lead text-muted mb-4">Start exploring weather, tourism, and healthcare information right now</p>
+        <div>
+            <a href="{% url 'dashboard:dashboard' %}" class="btn btn-lg btn-primary me-3 mb-3">
+                <i class="fas fa-chart-line"></i> Go to Dashboard
+            </a>
+            <a href="{% url 'tourism:tourism' %}" class="btn btn-lg btn-success mb-3">
+                <i class="fas fa-map-marked-alt"></i> Explore Tourism
+            </a>
+        </div>
+    </section>
+</div>
+{% endblock %}
